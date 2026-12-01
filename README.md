@@ -42,9 +42,10 @@ That's it. If you get stuck, type `/cti-setup` to fix keys, or `npx github:Liber
 
 ## What's in the pack
 
-- **102 skills** covering analytical tradecraft, CTI methodology, detection engineering, intelligence production, and living knowledge cells on China, Russia, Iran, DPRK cyber espionage, ransomware, infostealers, initial access brokers, and more.
+- **103 skills** covering analytical tradecraft, CTI methodology, detection engineering, intelligence production, and living knowledge cells on China, Russia, Iran, DPRK cyber espionage, ransomware, infostealers, initial access brokers, and more.
 - **35 threat-intel integrations** — Liberty91, VirusTotal, URLScan.io, Shodan, AbuseIPDB, GreyNoise, AlienVault OTX, Censys, MISP, OpenCTI, Ransomware.live, ReversingLabs, CrowdStrike Falcon Intelligence, Microsoft Sentinel, the abuse.ch family (ThreatFox, URLhaus, MalwareBazaar, YARAify), the sandboxes (Triage, Hybrid Analysis), reputation and clustering (Kaspersky TIP, Pulsedive, ThreatBook, ThreatCluster), passive DNS and history (Validin, Silent Push, Driftnet, Netlas), attack surface and exposure (FOFA, ZoomEye, LeakIX, DNSDumpster), sample availability (MalShare), historic content (Common Crawl + Wayback), and leak-site tracking (RansomLook). Each exposed as a lookup skill any other skill can chain, and every new one is retrieval-only: no submit, upload, scan or download verbs.
 - **Offline indicator handling** — `/indicator-classification` refangs, defangs, types, validates, de-duplicates and risk-flags indicators with no key and no network; `/multi-provider-indicator-enrichment` then plans the cheapest provider set per type and reconciles conflicting verdicts into one graded answer.
+- **Knowledge governance** — `/threat-knowledge` holds the cells to a contract: section-level refresh cadence, confidence decay, four staleness states, the source ladder for what may enter a cell, and `scripts/cell_health.py` to measure staleness instead of remembering it.
 - **Local MITRE ATT&CK dataset** — TTP mapping without network calls.
 - **Tradecraft vocabularies** — TLP, NATO Admiralty Scale, MISP confidence, probability yardstick. Auto-applied by the orchestrator; also invokable directly.
 - **Evidence grading by default** — provenance resolved by script or platform, claims anchored to source sentences, grades from a published rubric with hard caps. Hypothesis testing and assessments grade their evidence first, and label the result when you skip it.
@@ -68,7 +69,7 @@ Then run `/cti-setup` inside Claude Code to add API keys.
 ```bash
 npx github:Liberty91LTD/cti-skills
 ```
-Copies all 102 skills + tool integrations + plugin manifest into the current directory. Use `--target <dir>` to install elsewhere, or `npx github:Liberty91LTD/cti-skills list` to browse skills first.
+Copies all 103 skills + tool integrations + plugin manifest into the current directory. Use `--target <dir>` to install elsewhere, or `npx github:Liberty91LTD/cti-skills list` to browse skills first.
 
 ### Git clone (for development or contribution)
 
@@ -146,6 +147,27 @@ Load the Iran knowledge cell.
 /pir-management
 ```
 Set up Priority Intelligence Requirements.
+
+## What's new in 2.3
+
+**Threat knowledge, governed.** Eleven knowledge cells ship in this pack — the four nation-state cells, ransomware, infostealers, access brokers, supply chain, hacktivism, carding, phishing. They were built to be refreshed and nothing in the pack said when, by whom, or what a stale one obliges the reader to do. A baseline that was right eighteen months ago is worse than no baseline, because it gets quoted with the authority of a document.
+
+`/threat-knowledge` is the maintenance layer, and it makes three arguments:
+
+- **Sections decay at different rates, so one review date is the wrong instrument.** Attribution and aliases hold for a year; targeting for six months; the TTP baseline, the tooling list and the detection hooks for three. Each carries its own cadence and its own early-review triggers — a government attribution, a takedown, a framework release, a rule landing in production.
+- **Indicators must never live in a cell.** Cells hold patterns, attribution and detection hooks. A cell that lists current C2 addresses is wrong by Friday and untrusted by next month; specific infrastructure belongs in the lookups and feeds, with historical examples date-stamped if they earn a place.
+- **Confidence decays on a schedule, not on a feeling.** A cell past 1× its cadence is `aging` and must be cited with its date; past 2× it is `stale` and cannot be a load-bearing input to a product without re-checking; undated is treated as stale. Confidence drops a notch per expired period, and the citing skill reports both the claimed and the decayed value.
+
+It also carries the parts teams skip: the five-rung source ladder that stops one vendor becoming "widely reported", rules for preserving vendor disagreement rather than silently picking a winner, the refresh loop with its change log, and tombstones for renaming and merging — cells are cited by old products, so a retired cell redirects, it does not vanish.
+
+**`skills/threat-knowledge/scripts/cell_health.py`** turns staleness into a number: it reads every cell's frontmatter, prints age against cadence with the decayed confidence, and exits 1 under `--fail-on-stale`, so it can gate a release or a scheduled run. Standard library, no network, no keys.
+
+```
+  ransomware-ecosystem         current    63d  2026-09-29 moderate  -> moderate
+  china-cyber-espionage       current    63d  2026-09-29 moderate  -> moderate
+
+  11 cells · 11 current · 0 aging · 0 stale
+```
 
 ## What's new in 2.2
 
@@ -376,7 +398,7 @@ Forks and PRs welcome from anyone. Merges reserved to Liberty91 Ltd maintainers.
 
 ## Status
 
-Version 2.2.0 — see [VERSIONS.md](VERSIONS.md) for per-skill versions and changelog.
+Version 2.3.0 — see [VERSIONS.md](VERSIONS.md) for per-skill versions and changelog.
 
 ## License
 

@@ -10,7 +10,7 @@ Agents should check this file on session start and warn the user if 2+ skills ha
 
 ## Pack version
 
-**cti-skills:** 2.2.0 (2026-12-01)
+**cti-skills:** 2.3.0 (2026-12-01)
 
 ## Skills
 
@@ -46,10 +46,11 @@ Agents should check this file on session start and warn the user if 2+ skills ha
 | `cti-hyperloop` | 1.0.0 | 2026-04-20 |
 
 ### Knowledge cells
-Knowledge cells decay faster than other skills — update the `Last updated` column whenever you refresh intel. Agents should warn if a knowledge cell is >90 days stale.
+Knowledge cells decay faster than other skills — update the `Last updated` column whenever you refresh intel. Agents should warn if a knowledge cell is >90 days stale; `python3 skills/threat-knowledge/scripts/cell_health.py` computes this per cell.
 
 | Skill | Version | Last updated |
 |---|---|---|
+| `threat-knowledge` | 1.0.0 | 2026-12-01 |  ← governance skill for the cells below
 | `carding-financial-fraud` | 1.1.0 | 2026-09-29 |
 | `china-cyber-espionage` | 1.1.0 | 2026-09-29 |
 | `dprk-cyber-espionage` | 1.1.0 | 2026-09-29 |
@@ -156,6 +157,14 @@ These remain for reference but agents should prefer the `lookup-*` skills above.
 | `virustotal-api` | 1.0.0 | 2026-04-20 | superseded by `lookup-virustotal` |
 
 ## Changelog
+
+### 2.3.0 — 2026-12-01
+
+The knowledge layer gets a maintenance skill, and a checker that makes staleness a measurement rather than a recollection.
+
+- **`threat-knowledge` 1.0.0.** Governance for the pack's eleven knowledge cells: cell anatomy and the frontmatter contract, refresh cadence per section (attribution 12 months, targeting 6, TTP baseline and tooling 3), confidence decay one notch per expired cadence period, four staleness states with what a citing skill must do in each, the five-rung source ladder for what may enter a cell, the build procedure, the refresh loop, tombstone rules for renaming and merging, and ten checks that catch a cell that reads well and is out of date.
+- **Cell or product, cell or lookup.** The skill draws the line the cells kept blurring: cells hold patterns, attribution and detection hooks; specific IPs, domains and hashes never live in a cell because they decay in days and poison the baseline's credibility when they do.
+- **`scripts/cell_health.py` 1.0.0.** Standard library only, no network. Reads every `category: knowledge-cell` frontmatter, reports age against cadence, classifies `current` / `aging` / `stale` / `undated`, prints decayed confidence, and exits 1 under `--fail-on-stale` so it can gate a release or a scheduled run.
 
 ### 2.2.0 — 2026-12-01
 

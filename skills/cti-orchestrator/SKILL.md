@@ -42,6 +42,7 @@ Activate on any of these user intents:
 | "Cross-check this indicator across providers" / "why do sources disagree" / "which sources should I query" | `/multi-provider-indicator-enrichment` |
 | "Did this IOC hit our environment" / "hunt for X in our Sentinel" / "search our logs for T1059" | `/lookup-sentinel` (exposure sweep / TTP hunt against the org's own workspace) |
 | "What's the current X landscape" | relevant knowledge cell (e.g., `/ransomware-ecosystem`) + `/horizon-scanning` |
+| "Is this cell stale" / "how current is our baseline" / "build a knowledge cell for X" / "retire this cell" / "this actor got renamed" | `/threat-knowledge` (governs the cells; a question *about* an actor still loads the cell) |
 | "Run ACH" / "hypothesis analysis" | `/ach` |
 | Direct invocation `/skill-name` | bypass this orchestrator, invoke directly |
 
