@@ -37,6 +37,8 @@ Activate on any of these user intents:
 | "Write a threat assessment on X" | `/threat-assessment` + `/writing-assessments` + `/intelligence-writing` |
 | "Enrich this IOC list" | `/ioc-enrichment-workflow` → appropriate `lookup-*` skills → `/ioc-export` |
 | "Write detection rules for X" | `/sigma-writing` / `/yara-writing` / `/kql-writing` |
+| "What type of indicator is this" / "clean up this IOC list" / "defang this" / "pull the IOCs out of this text" | `/indicator-classification` (offline, no key) |
+| "Cross-check this indicator across providers" / "why do sources disagree" / "which sources should I query" | `/multi-provider-indicator-enrichment` |
 | "Did this IOC hit our environment" / "hunt for X in our Sentinel" / "search our logs for T1059" | `/lookup-sentinel` (exposure sweep / TTP hunt against the org's own workspace) |
 | "What's the current X landscape" | relevant knowledge cell (e.g., `/ransomware-ecosystem`) + `/horizon-scanning` |
 | "Run ACH" / "hypothesis analysis" | `/ach` |
@@ -142,6 +144,27 @@ Authoritative list of `/lookup-*` skills available in this pack. **Keep this lis
 | `/lookup-opencti` | any | B2 | Two-way: correlation against your OpenCTI knowledge base (indicators, observables, actors, reports) + write-back of vetted findings |
 | `/lookup-ransomwarelive` | org-name, group | B2 (group/dates), B3 (descriptions) | Ransomware leak-site claims; treat criminal-written descriptions cautiously |
 | `/lookup-sentinel` | KQL, TTP hunt, IOC sweep | **A1** (hits) | **Your own Microsoft Sentinel telemetry — exposure scoping, not enrichment.** Discovers which tables the workspace actually ingests, then runs table-adapted KQL: IOC sweeps ("was this seen in our environment?") and ATT&CK TTP hunts. Chain after external lookups on a malicious verdict. A hit is a first-party observation and the top of the scale. As evidence in the claim table it is graded "direct, established" (rule R12). A miss = "not observed in collected telemetry", never "not compromised", and is not evidence. Read-only. |
+| `/lookup-threatfox` | ip, domain, url, hash | B2 | abuse.ch C2 tracker — malware family, C2 role, first/last seen. Shares `ABUSECH_AUTH_KEY`. |
+| `/lookup-urlhaus` | url, domain, ip, hash | B2 | abuse.ch malware-URL tracker — payload status (online/offline), delivery chain. Same key. |
+| `/lookup-malwarebazaar` | hash | B2 | abuse.ch sample catalogue — family signature, tags, delivery URL, first/last seen. Same key. |
+| `/lookup-yaraify` | hash | B2 (rules C3) | Which public YARA rules already match the sample; detection-coverage check. Same key. |
+| `/lookup-triage` | hash | B2 | Hatching Triage — behaviour, config extraction, family guess, network IOCs. Search before report. |
+| `/lookup-hybrid-analysis` | hash, domain, ip, url | B2 | CrowdStrike Falcon Sandbox — MITRE mapping, dropped files, contacted hosts. Requires the `Falcon Sandbox` User-Agent. |
+| `/lookup-kaspersky-tip` | ip, domain, hash, url | B2 (actor links C3) | Verdict plus *related* samples/URLs in the same cluster — the pivot value is the relations. |
+| `/lookup-validin` | domain, ip, hash, cert | B2 | Resolution history, sibling domains, certificate pivots. |
+| `/lookup-pulsedive` | ip, domain, url, hash | B2 (score C2/C3) | Aggregated risk plus linked indicators across feeds; `--lazy` in loops. |
+| `/lookup-fofa` | search query | B2 | Free-text engine over indexed services; clustering and fingerprinting, not single-IOC verdicts. |
+| `/lookup-zoomeye` | ip, domain | B2 | Indexed services and banners; monthly quota is small. |
+| `/lookup-netlas` | ip, domain, cert | B2 | Banners, TLS certificates, favicon pivots. |
+| `/lookup-leakix` | ip, domain | B2 (severity C3) | Exposure/leak view of the host itself — a separate lead, not a reputation call. |
+| `/lookup-threatbook` | ip, domain | B2 | APAC-biased coverage where western feeds are thin. |
+| `/lookup-silentpush` | domain, ip | B2 | Enriched DNS/WHOIS/HTTP history and infrastructure links. |
+| `/lookup-driftnet` | ip, domain, cert | B2 (clusters C3) | Shared certificates and neighbouring hosts in the same cluster. |
+| `/lookup-dnsdumpster` | domain | B2 | Subdomain/DNS-map expansion; 1 request / 2 seconds, CLI-enforced. |
+| `/lookup-malshare` | hash | B2 | Sample availability for local analysis (no download exposed). |
+| `/lookup-threatcluster` | ip, domain, hash, url | B2 (clusters C3) | Labelled clusters as actor/campaign pivots. **1 credit per lookup** — call `me` first. |
+| `/lookup-commoncrawl-wayback` | url, domain | B2 | Historic URLs and page content; no key. Use when the site is down or cloaking. |
+| `/lookup-ransomlook` | victim, group | B2 (claims D1–D2) | Leak-site tracking, keyless. Claims are criminal assertions — grade D on their own. |
 
 When a downstream investigation skill (e.g. `/hash-investigation`) is invoked but its SKILL.md doesn't reference a lookup that obviously applies (e.g. RL for a hash), **chain it explicitly anyway** and flag the omission for skill-body update. Better to over-chain once than miss high-value signal.
 

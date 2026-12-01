@@ -415,6 +415,32 @@ Apply `/score-source`, `/apply-tlp`, and `/confidence-language` before publishin
 - **Not recording rejected pivots.** A pivot you tried and discarded is just as important as one you kept. Record both.
 - **Confusing infrastructure overlap with intent overlap.** Two campaigns can share infrastructure without being the same actor (rented hosting, leaked toolkit). Two campaigns can share TTPs without sharing infrastructure (commodity malware). Pivoting addresses infrastructure; attribution needs more.
 
+## Additional sources (2.1.0)
+
+Pivot material added in 2.1.0. Treat every one as a *seed generator*: the value is the new indicator it hands you, not the verdict it prints.
+
+| Skill | Pivot it produces | Applies to |
+|---|---|---|
+| `/lookup-validin` | resolution history, sibling domains, certificate pivots | ip, domain, hash, cert |
+| `/lookup-silentpush` | enriched DNS/WHOIS/HTTP history and infrastructure links | domain, ip |
+| `/lookup-driftnet` | shared certificates and neighbouring hosts in the same cluster | ip, domain, cert |
+| `/lookup-netlas` | banners, TLS certificates, favicon/JARM-style fingerprints | ip, domain, cert |
+| `/lookup-zoomeye` | indexed services and banners answering on the host | ip, domain |
+| `/lookup-dnsdumpster` | subdomain and DNS-map expansion | domain |
+| `/lookup-commoncrawl-wayback` | historical URLs and page content over time | url, domain |
+| `/lookup-threatfox` | malware family, C2 role, other IOCs in the same family | ip, domain, url, hash |
+| `/lookup-urlhaus` | payload URLs and the hosts serving them | ip, domain, url, hash |
+| `/lookup-malwarebazaar` | family tags, delivery URL, sibling samples | hash |
+| `/lookup-yaraify` | rule matches that bind the sample to a family | hash |
+| `/lookup-triage` | config-extracted C2s, dropped files, family guess | hash |
+| `/lookup-hybrid-analysis` | network IOCs, dropped files, MITRE mapping | hash, domain, ip, url |
+| `/lookup-kaspersky-tip` | related samples and URLs in the same cluster | ip, domain, hash, url |
+| `/lookup-pulsedive` | linked indicators and feed references | ip, domain, url, hash |
+| `/lookup-threatbook` | APAC-side siblings and family naming | ip, domain |
+| `/lookup-threatcluster` | labelled clusters as actor/campaign pivots | ip, domain, url, hash |
+| `/lookup-malshare` | sample availability for local unpacking | hash |
+| `/lookup-leakix` | exposed services and leaked data as a separate lead | ip, domain |
+
 ## Related skills
 
 - `/ip-investigation`, `/domain-investigation`, `/hash-investigation`, `/url-investigation` — first-hop chains; this skill takes over for deeper traversal

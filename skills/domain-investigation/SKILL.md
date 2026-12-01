@@ -172,6 +172,26 @@ A match in `ransomware_status` does **not** prove the queried domain's owner has
 3. **Credibility split.** Per `/lookup-ransomwarelive`, group attribution + dates are B2 (probably true), but the criminal-written `description` field is B3–B4 (often inflated). Quote selectively and never present a leak-site claim as a confirmed breach without independent corroboration.
 4. **No-hit doesn't mean clean.** Ransomware.live only tracks public *leak-site* claims. Quietly-paid victims and intrusions that didn't escalate to extortion never appear.
 
+## Additional sources (2.1.0)
+
+| Skill | Use it when | Adds |
+|---|---|---|
+| `/lookup-threatfox` | family attribution | malware family, C2 role, first/last seen |
+| `/lookup-urlhaus` | malware delivery | payload URLs hosted on the domain and their status |
+| `/lookup-validin` | history + certificates | resolution history, sibling domains, cert pivots |
+| `/lookup-silentpush` | infrastructure depth | enriched DNS/WHOIS/HTTP history beyond free tiers |
+| `/lookup-dnsdumpster` | footprint | subdomain and DNS-map view of the domain (1 req/2 s) |
+| `/lookup-commoncrawl-wayback` | takedown / drift | what the site served before it disappeared |
+| `/lookup-pulsedive` | cross-feed risk | aggregated risk plus linked indicators |
+| `/lookup-kaspersky-tip` | verdict + related | related URLs and samples for the domain |
+| `/lookup-threatbook` | APAC bias | coverage where western feeds are thin |
+| `/lookup-threatcluster` | clustering (costly) | labelled clusters the domain belongs to |
+| `/lookup-driftnet` | cluster context | shared certificates and neighbouring hosts |
+| `/lookup-netlas` | services + certs | banners, certificate records, favicon pivots |
+| `/lookup-zoomeye` | exposure fingerprinting | indexed services answering on the domain |
+| `/lookup-leakix` | exposure question | whether the host leaks data or exposes an admin surface |
+| `/lookup-hybrid-analysis` | domain seen in a detection | samples that resolved or contacted it |
+
 ## Related skills
 
 - `/ip-investigation`, `/url-investigation`, `/hash-investigation`

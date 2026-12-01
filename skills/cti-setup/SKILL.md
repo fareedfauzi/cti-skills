@@ -45,6 +45,24 @@ In-chat configuration of API keys for the threat-intel integrations bundled with
 | ReversingLabs A1000 | `REVERSINGLABS_USER` + `REVERSINGLABS_PASSWORD` (optional `REVERSINGLABS_HOST`) | undocumented; 429+Retry-After | licensed product — issued by your RL admin or RL account team |
 | CrowdStrike Falcon Intelligence | `CROWDSTRIKE_CLIENT_ID` + `CROWDSTRIKE_CLIENT_SECRET` (optional `CROWDSTRIKE_BASE_URL`) | per-tenant; 429+Retry-After | licensed product — Falcon console → Support and resources → API clients and keys (assign Intel read scopes) |
 | Microsoft Sentinel | `SENTINEL_TENANT_ID` + `SENTINEL_CLIENT_ID` + `SENTINEL_CLIENT_SECRET` + `SENTINEL_WORKSPACE_ID` | your Azure tenancy (query API is free; 200 queries/30s) | Azure portal — Entra ID app registration + Log Analytics Reader role; walkthrough in `tools/integrations/sentinel.md` |
+| abuse.ch (ThreatFox, URLhaus, MalwareBazaar, YARAify) | `ABUSECH_AUTH_KEY` | shared per-key quota; free account | auth.abuse.ch → profile → Auth-Key (one key covers all four) |
+| Hatching Triage | `TRIAGE_API_KEY` | free tier sees the public corpus; some sections tier-gated | tria.ge → profile → API key |
+| Hybrid Analysis | `HYBRID_ANALYSIS_API_KEY` | a few req/min free | hybrid-analysis.com → profile → API key |
+| Kaspersky TIP (OpenTIP) | `KASPERSKY_TIP_API_KEY` | free for researchers; per-key quota | opentip.kaspersky.com → profile → API key |
+| Validin | `VALIDIN_API_KEY` | free tier + paid credits | app.validin.com → settings → API key |
+| Pulsedive | `PULSEDIVE_API_KEY` | keyed daily cap; anonymous heavily throttled | pulsedive.com/api |
+| FOFA | `FOFA_API_KEY` | monthly credit pool | fofa.info → personal → API key |
+| ZoomEye | `ZOOMEYE_API_KEY` | limited monthly quota | zoomeye.ai → personal center → API key |
+| Netlas | `NETLAS_API_KEY` | limited daily queries | app.netlas.io → profile → API keys |
+| LeakIX | `LEAKIX_API_KEY` | unauthenticated reads heavily throttled | leakix.net → account |
+| ThreatBook | `THREATBOOK_API_KEY` | ~tens/day (community) | x.threatbook.com → 个人中心 → API 管理 |
+| Silent Push | `SILENT_PUSH_API_KEY` | daily credit allowance (Community Edition) | silentpush.com/community-edition |
+| Driftnet | `DRIFTNET_API_TOKEN` | credit-based per query | driftnet.io → account → API token |
+| DNSDumpster | `DNSDUMPSTER_API_KEY` | 1 request / 2 s | dnsdumpster.com → API subscription |
+| MalShare | `MALSHARE_API_KEY` | a few req/min free | malshare.com → profile |
+| ThreatCluster | `THREATCLUSTER_API_KEY` | 1 credit/lookup; ~100/day Free, 7-day window | threatcluster.io/api |
+| Common Crawl + Wayback | none | public — no key, rate-limited | not required |
+| RansomLook | `RANSOMLOOK_API_KEY` (optional) | public API is keyless | not required |
 
 If the user has a Liberty91 account, configure `LIBERTY91_API_KEY` first — it is the pack's first-party source and `/lookup-liberty91` runs before third-party lookups, so it saves other services' quota. Keys are `l91_live_` (production) or `l91_test_` (development); an empty scope list on the key grants all read scopes, which is the right default for enrichment. Set `LIBERTY91_API_URL` only to point at a non-production host.
 

@@ -10,7 +10,7 @@ Agents should check this file on session start and warn the user if 2+ skills ha
 
 ## Pack version
 
-**cti-skills:** 2.0.0 (2026-09-27)
+**cti-skills:** 2.1.0 (2026-12-01)
 
 ## Skills
 
@@ -96,6 +96,8 @@ Knowledge cells decay faster than other skills — update the `Last updated` col
 | `domain-investigation` | 1.2.0 | 2026-05-14 |
 | `hash-investigation` | 1.1.0 | 2026-05-14 |
 | `url-investigation` | 1.1.0 | 2026-05-14 |
+| `indicator-classification` | 1.0.0 | 2026-12-01 |
+| `multi-provider-indicator-enrichment` | 1.0.0 | 2026-12-01 |
 
 ### Lookup skills (external API wrappers)
 | Skill | Version | Last updated |
@@ -112,6 +114,27 @@ Knowledge cells decay faster than other skills — update the `Last updated` col
 | `lookup-reversinglabs` | 1.0.0 | 2026-05-08 |
 | `lookup-crowdstrike` | 1.0.0 | 2026-05-30 |
 | `lookup-sentinel` | 1.1.0 | 2026-09-27 |
+| `lookup-threatfox` | 1.0.0 | 2026-12-01 |
+| `lookup-urlhaus` | 1.0.0 | 2026-12-01 |
+| `lookup-malwarebazaar` | 1.0.0 | 2026-12-01 |
+| `lookup-yaraify` | 1.0.0 | 2026-12-01 |
+| `lookup-triage` | 1.0.0 | 2026-12-01 |
+| `lookup-hybrid-analysis` | 1.0.0 | 2026-12-01 |
+| `lookup-kaspersky-tip` | 1.0.0 | 2026-12-01 |
+| `lookup-validin` | 1.0.0 | 2026-12-01 |
+| `lookup-pulsedive` | 1.0.0 | 2026-12-01 |
+| `lookup-fofa` | 1.0.0 | 2026-12-01 |
+| `lookup-zoomeye` | 1.0.0 | 2026-12-01 |
+| `lookup-netlas` | 1.0.0 | 2026-12-01 |
+| `lookup-leakix` | 1.0.0 | 2026-12-01 |
+| `lookup-threatbook` | 1.0.0 | 2026-12-01 |
+| `lookup-silentpush` | 1.0.0 | 2026-12-01 |
+| `lookup-driftnet` | 1.0.0 | 2026-12-01 |
+| `lookup-dnsdumpster` | 1.0.0 | 2026-12-01 |
+| `lookup-malshare` | 1.0.0 | 2026-12-01 |
+| `lookup-threatcluster` | 1.0.0 | 2026-12-01 |
+| `lookup-commoncrawl-wayback` | 1.0.0 | 2026-12-01 |
+| `lookup-ransomlook` | 1.0.0 | 2026-12-01 |
 | `lookup-urlscan` | 1.0.0 | 2026-04-20 |
 | `lookup-virustotal` | 1.0.0 | 2026-04-20 |
 | `mitre-attack` | 1.0.0 | 2026-04-20 |
@@ -133,7 +156,15 @@ These remain for reference but agents should prefer the `lookup-*` skills above.
 
 ## Changelog
 
-### 2.0.0 — 2026-09-27
+### 2.1.0 — 2026-12-01
+
+IOC search and enrichment expansion: 21 new `lookup-*` skills, one new offline classifier, one new composition skill. All new CLIs are stdlib Python and share `tools/clis/_lookup_common.py` (exit codes, `--dry-run`, key redaction, read-only verbs).
+
+- **New lookup skills:** `lookup-threatfox`, `lookup-urlhaus`, `lookup-malwarebazaar`, `lookup-yaraify` (all four share `ABUSECH_AUTH_KEY`) · `lookup-triage`, `lookup-hybrid-analysis` (sandbox behaviour) · `lookup-kaspersky-tip`, `lookup-pulsedive`, `lookup-threatbook`, `lookup-threatcluster` (reputation) · `lookup-validin`, `lookup-silentpush`, `lookup-driftnet`, `lookup-netlas` (passive DNS / history / certs) · `lookup-fofa`, `lookup-zoomeye`, `lookup-leakix`, `lookup-dnsdumpster` (attack-surface and exposure) · `lookup-malshare` (sample availability) · `lookup-commoncrawl-wayback` (historic content, no key) · `lookup-ransomlook` (leak-site tracking, keyless)
+- **New tradecraft skills:** `indicator-classification` (offline refang/defang, typing, validation, extraction, structural risk — no key, no network) and `multi-provider-indicator-enrichment` (provider selection by type, parallel execution, conflict reconciliation).
+- **Retrieval-only posture:** every new CLI omits submit/upload/scan/download/report verbs. Each SKILL.md and integration doc states what is deliberately not exposed.
+- **Setup:** `scripts/setup.sh` gained 17 services, `--verify` checks them with `--dry-run`, and `skills/cti-setup` documents the free tiers.
+- **Registry:** catalog now lists 35 integrations.
 
 **Grade the evidence before you reason about it.** Three new tradecraft skills, and a behaviour change: `/ach`, `/threat-assessment` and `/writing-assessments` grade their evidence first by default. Grading is preferred, not required: skip it and they still run, labelled as ungraded and capped at Moderate confidence.
 

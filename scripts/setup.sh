@@ -17,6 +17,10 @@
 #   RANSOMWARE_LIVE REVERSINGLABS_USER REVERSINGLABS_PASSWORD
 #   CROWDSTRIKE_CLIENT_ID CROWDSTRIKE_CLIENT_SECRET CROWDSTRIKE_BASE_URL
 #   SENTINEL_TENANT_ID SENTINEL_CLIENT_ID SENTINEL_CLIENT_SECRET SENTINEL_WORKSPACE_ID
+#   ABUSECH_AUTH_KEY TRIAGE_API_KEY HYBRID_ANALYSIS_API_KEY KASPERSKY_TIP_API_KEY
+#   VALIDIN_API_KEY PULSEDIVE_API_KEY FOFA_API_KEY ZOOMEYE_API_KEY NETLAS_API_KEY
+#   LEAKIX_API_KEY THREATBOOK_API_KEY SILENT_PUSH_API_KEY DRIFTNET_API_TOKEN
+#   DNSDUMPSTER_API_KEY MALSHARE_API_KEY THREATCLUSTER_API_KEY RANSOMLOOK_API_KEY
 
 set -euo pipefail
 
@@ -57,9 +61,26 @@ FLAG_SENTINEL_TENANT_ID=""
 FLAG_SENTINEL_CLIENT_ID=""
 FLAG_SENTINEL_CLIENT_SECRET=""
 FLAG_SENTINEL_WORKSPACE_ID=""
+FLAG_ABUSECH_AUTH_KEY=""
+FLAG_TRIAGE_API_KEY=""
+FLAG_HYBRID_ANALYSIS_API_KEY=""
+FLAG_KASPERSKY_TIP_API_KEY=""
+FLAG_VALIDIN_API_KEY=""
+FLAG_PULSEDIVE_API_KEY=""
+FLAG_FOFA_API_KEY=""
+FLAG_ZOOMEYE_API_KEY=""
+FLAG_NETLAS_API_KEY=""
+FLAG_LEAKIX_API_KEY=""
+FLAG_THREATBOOK_API_KEY=""
+FLAG_SILENT_PUSH_API_KEY=""
+FLAG_DRIFTNET_API_TOKEN=""
+FLAG_DNSDUMPSTER_API_KEY=""
+FLAG_MALSHARE_API_KEY=""
+FLAG_THREATCLUSTER_API_KEY=""
+FLAG_RANSOMLOOK_API_KEY=""
 
 show_help() {
-  sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -93,6 +114,23 @@ for arg in "$@"; do
     --sentinel-client-id=*)    FLAG_SENTINEL_CLIENT_ID="${arg#*=}" ;;
     --sentinel-client-secret=*) FLAG_SENTINEL_CLIENT_SECRET="${arg#*=}" ;;
     --sentinel-workspace-id=*) FLAG_SENTINEL_WORKSPACE_ID="${arg#*=}" ;;
+    --abusech=*)            FLAG_ABUSECH_AUTH_KEY="${arg#*=}" ;;
+    --triage=*)             FLAG_TRIAGE_API_KEY="${arg#*=}" ;;
+    --hybrid-analysis=*)    FLAG_HYBRID_ANALYSIS_API_KEY="${arg#*=}" ;;
+    --kaspersky=*)          FLAG_KASPERSKY_TIP_API_KEY="${arg#*=}" ;;
+    --validin=*)            FLAG_VALIDIN_API_KEY="${arg#*=}" ;;
+    --pulsedive=*)          FLAG_PULSEDIVE_API_KEY="${arg#*=}" ;;
+    --fofa=*)               FLAG_FOFA_API_KEY="${arg#*=}" ;;
+    --zoomeye=*)            FLAG_ZOOMEYE_API_KEY="${arg#*=}" ;;
+    --netlas=*)             FLAG_NETLAS_API_KEY="${arg#*=}" ;;
+    --leakix=*)             FLAG_LEAKIX_API_KEY="${arg#*=}" ;;
+    --threatbook=*)         FLAG_THREATBOOK_API_KEY="${arg#*=}" ;;
+    --silentpush=*)         FLAG_SILENT_PUSH_API_KEY="${arg#*=}" ;;
+    --driftnet=*)           FLAG_DRIFTNET_API_TOKEN="${arg#*=}" ;;
+    --dnsdumpster=*)        FLAG_DNSDUMPSTER_API_KEY="${arg#*=}" ;;
+    --malshare=*)           FLAG_MALSHARE_API_KEY="${arg#*=}" ;;
+    --threatcluster=*)      FLAG_THREATCLUSTER_API_KEY="${arg#*=}" ;;
+    --ransomlook=*)         FLAG_RANSOMLOOK_API_KEY="${arg#*=}" ;;
     *) echo "Unknown argument: $arg" >&2; echo "Run with --help for usage." >&2; exit 2 ;;
   esac
 done
@@ -127,6 +165,23 @@ SERVICES=(
   "SENTINEL_CLIENT_ID|Sentinel client id|Entra ID → App registrations → your app → Application (client) ID|plain"
   "SENTINEL_CLIENT_SECRET|Sentinel client secret|app registration → Certificates & secrets (value shown once)|secret"
   "SENTINEL_WORKSPACE_ID|Sentinel workspace id|Log Analytics workspace → Overview → Workspace ID|plain"
+  "ABUSECH_AUTH_KEY|abuse.ch Auth-Key|free at auth.abuse.ch — covers ThreatFox, URLhaus, MalwareBazaar, YARAify|secret"
+  "TRIAGE_API_KEY|Hatching Triage|free account at tria.ge → profile → API key|secret"
+  "HYBRID_ANALYSIS_API_KEY|Hybrid Analysis|free account at hybrid-analysis.com → profile → API key|secret"
+  "KASPERSKY_TIP_API_KEY|Kaspersky TIP|free for researchers at opentip.kaspersky.com → profile → API key|secret"
+  "VALIDIN_API_KEY|Validin|free tier at app.validin.com → settings → API key|secret"
+  "PULSEDIVE_API_KEY|Pulsedive|free key at pulsedive.com/api|secret"
+  "FOFA_API_KEY|FOFA|fofa.info → personal → API key (email:key also accepted)|secret"
+  "ZOOMEYE_API_KEY|ZoomEye|zoomeye.ai → personal center → API key|secret"
+  "NETLAS_API_KEY|Netlas|app.netlas.io → profile → API keys|secret"
+  "LEAKIX_API_KEY|LeakIX|leakix.net → account|secret"
+  "THREATBOOK_API_KEY|ThreatBook|x.threatbook.com → 个人中心 → API 管理|secret"
+  "SILENT_PUSH_API_KEY|Silent Push|community key at silentpush.com/community-edition|secret"
+  "DRIFTNET_API_TOKEN|Driftnet|driftnet.io → account → API token|secret"
+  "DNSDUMPSTER_API_KEY|DNSDumpster|dnsdumpster.com → API subscription|secret"
+  "MALSHARE_API_KEY|MalShare|free key at malshare.com → profile|secret"
+  "THREATCLUSTER_API_KEY|ThreatCluster|free key at threatcluster.io/api (1 credit/lookup)|secret"
+  "RANSOMLOOK_API_KEY|RansomLook|optional — public API is keyless; only if the maintainers issued one|secret"
 )
 
 read_secret() {
@@ -346,7 +401,35 @@ verify_key() {
       fi
       return
       ;;
+    ABUSECH_AUTH_KEY)             cli="threatfox";           args="ioc 1.1.1.1" ;;
+    TRIAGE_API_KEY)               cli="triage";              args="search 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8" ;;
+    HYBRID_ANALYSIS_API_KEY)      cli="hybrid-analysis";     args="hash 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8" ;;
+    KASPERSKY_TIP_API_KEY)        cli="kaspersky-tip";       args="lookup 1.1.1.1" ;;
+    VALIDIN_API_KEY)              cli="validin";             args="domain example.com" ;;
+    PULSEDIVE_API_KEY)            cli="pulsedive";           args="indicator 1.1.1.1" ;;
+    FOFA_API_KEY)                 cli="fofa";                args="my" ;;
+    ZOOMEYE_API_KEY)              cli="zoomeye";             args="ip 1.1.1.1" ;;
+    NETLAS_API_KEY)               cli="netlas";              args="ip 1.1.1.1" ;;
+    LEAKIX_API_KEY)               cli="leakix";              args="ip 1.1.1.1" ;;
+    THREATBOOK_API_KEY)           cli="threatbook";          args="ip 1.1.1.1" ;;
+    SILENT_PUSH_API_KEY)          cli="silentpush";          args="domaininfo example.com" ;;
+    DRIFTNET_API_TOKEN)           cli="driftnet";            args="query domains example.com --type domain" ;;
+    DNSDUMPSTER_API_KEY)          cli="dnsdumpster";         args="domain example.com" ;;
+    MALSHARE_API_KEY)             cli="malshare";            args="details 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8" ;;
+    THREATCLUSTER_API_KEY)        cli="threatcluster";       args="me" ;;
+    RANSOMLOOK_API_KEY)           cli="ransomlook";           args="group lockbit" ;;
   esac
+  # Python CLIs (stdlib, no install) share one verification path; Node CLIs are
+  # the fallback below. Every CLIs supports --dry-run, so this never calls out.
+  local cli_path="$REPO_ROOT/tools/clis/$cli.py"
+  if [ -n "$cli" ] && [ -f "$cli_path" ]; then
+    if python3 "$cli_path" $args --dry-run >/dev/null 2>&1; then
+      printf '  ✓ %-15s key present, CLI invocation OK (dry-run)\n' "$label"
+    else
+      printf '  ✗ %-15s CLI dry-run failed\n' "$label"
+    fi
+    return
+  fi
   local cli_path="$REPO_ROOT/tools/clis/$cli.js"
   if [ ! -f "$cli_path" ]; then
     printf '  · %-15s skipped (CLI not found)\n' "$label"

@@ -155,6 +155,22 @@ recommended_next_steps:
 - **VT detection very low (1-2 engines)** — often false positive or generic heuristic. Downgrade source rating; don't alarm the user without corroboration.
 - **Signed by legit vendor but flagged** — possible supply-chain scenario. Flag for special review.
 
+## Additional sources (2.1.0)
+
+| Skill | Use it when | Adds |
+|---|---|---|
+| `/lookup-malwarebazaar` | family + delivery | signature, family, tags, delivery URL, first/last seen |
+| `/lookup-triage` | behaviour | config extraction, family guess, IOCs from detonation |
+| `/lookup-hybrid-analysis` | behaviour (second opinion) | MITRE mapping, network IOCs, dropped files |
+| `/lookup-yaraify` | detection coverage | which public rules already match the sample |
+| `/lookup-threatfox` | attribution | family/C2 context where the hash is an IOC |
+| `/lookup-urlhaus` | delivery chain | the URL that served this payload, if any |
+| `/lookup-malshare` | availability | whether the sample is retrievable for your own analysis |
+| `/lookup-kaspersky-tip` | verdict + related | related samples and URLs in the same cluster |
+| `/lookup-validin` | hosting context | domains/IPs the sample's infrastructure touched |
+| `/lookup-pulsedive` | cross-feed risk | aggregated risk and linked indicators |
+| `/lookup-threatcluster` | clustering (costly) | clusters the hash is filed under |
+
 ## Related skills
 
 - `/ip-investigation`, `/domain-investigation`, `/url-investigation`

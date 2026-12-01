@@ -13,7 +13,7 @@ This workflow defines how to enrich raw indicators of compromise by routing them
 
 **Seeding the queue (optional):** when you don't already have a batch but want fresh leads, `/lookup-crowdstrike indicators --malicious --since 7d [--type … | --actor …]` returns the latest high-confidence CrowdStrike IOCs (newest-first). Feed the returned indicators into the per-type routing below to enrich each. Requires CrowdStrike credentials with the Indicators read scope.
 
-**This skill invokes:** `/lookup-liberty91`, `/lookup-virustotal`, `/lookup-abuseipdb`, `/lookup-greynoise`, `/lookup-shodan`, `/lookup-otx`, `/lookup-censys`, `/lookup-urlscan`, `/lookup-misp`, `/lookup-opencti`, `/lookup-reversinglabs`, `/lookup-crowdstrike`, optionally `/lookup-ransomwarelive`, optionally `/lookup-sentinel` (exposure sweep of the confirmed-malicious subset against your own telemetry); then `/score-source`, `/apply-tlp`, `/confidence-language`. For deeper graph traversal, hands off to `/indicator-pivoting`.
+**This skill invokes:** `/lookup-liberty91`, `/lookup-virustotal`, `/lookup-abuseipdb`, `/lookup-greynoise`, `/lookup-shodan`, `/lookup-otx`, `/lookup-censys`, `/lookup-urlscan`, `/lookup-misp`, `/lookup-opencti`, `/lookup-reversinglabs`, `/lookup-crowdstrike`, optionally `/lookup-ransomwarelive`, optionally `/lookup-sentinel` (exposure sweep of the confirmed-malicious subset against your own telemetry); then `/score-source`, `/apply-tlp`, `/confidence-language`. For deeper graph traversal, hands off to `/indicator-pivoting`. For the 2.1.0 deeper pass, it can also chain `/lookup-threatfox`, `/lookup-urlhaus`, `/lookup-malwarebazaar`, `/lookup-yaraify`, `/lookup-triage`, `/lookup-hybrid-analysis`, `/lookup-kaspersky-tip`, `/lookup-validin`, `/lookup-pulsedive`, `/lookup-threatbook`, `/lookup-silentpush`, `/lookup-driftnet`, `/lookup-netlas`, `/lookup-zoomeye`, `/lookup-dnsdumpster`, `/lookup-commoncrawl-wayback`, `/lookup-malshare`, `/lookup-threatcluster` (see the deeper pass below).
 
 ## Enrichment routing by IOC type
 
@@ -85,14 +85,37 @@ This workflow defines how to enrich raw indicators of compromise by routing them
 | 3 | `/lookup-misp` | `search-attributes --type email --value <email>` for internal correlation |
 | 4 | `/lookup-opencti` | `lookup <email>` — existing observables/indicators in your knowledge base |
 
+## Deeper pass (2.1.0 sources)
+
+Steps 0–N above are the default. When the verdict is ambiguous, or the question is *"what else does this belong to"*, add one or two from here — not all of them. Cost and quota are real: ThreatCluster is 1 credit per lookup, DNSDumpster is 1 request / 2 s, the scan engines have monthly pools.
+
+| Type | Add | Because it answers |
+|---|---|---|
+| ip | `/lookup-threatfox`, `/lookup-urlhaus` | is it a known C2 or payload host, and for which family |
+| ip | `/lookup-validin`, `/lookup-silentpush`, `/lookup-driftnet` | what it resolved to before, and what it shares certificates with |
+| ip | `/lookup-zoomeye`, `/lookup-netlas`, `/lookup-leakix` | what is actually listening, and whether the host leaks |
+| ip | `/lookup-threatbook` | APAC-side coverage where western feeds are thin |
+| domain | `/lookup-threatfox`, `/lookup-urlhaus` | family and delivery role |
+| domain | `/lookup-validin`, `/lookup-silentpush`, `/lookup-dnsdumpster` | history, siblings, subdomain footprint |
+| domain | `/lookup-commoncrawl-wayback` | what it served before it went dark |
+| url | `/lookup-urlhaus`, `/lookup-commoncrawl-wayback` | payload status now, and the page as archived |
+| url | `/lookup-threatfox`, `/lookup-hybrid-analysis` | family attribution, detonation behaviour |
+| hash | `/lookup-malwarebazaar`, `/lookup-yaraify` | family signature and existing rule coverage |
+| hash | `/lookup-triage`, `/lookup-hybrid-analysis` | behaviour, config extraction, dropped files |
+| hash | `/lookup-malshare` | whether the sample is retrievable for local analysis |
+| any | `/lookup-pulsedive`, `/lookup-kaspersky-tip` | cross-feed risk and *related* indicators |
+| any | `/lookup-threatcluster` | labelled clusters that tie the indicator to an actor/campaign |
+
+De-duplicate what comes back: three providers reporting the same abuse.ch record is one fact, not corroboration. Feed the new indicators into `/indicator-pivoting` only if they change the assessment.
+
 ## Enrichment process
 
 ### Step 1: Parse and classify
 
-Read the input IOC list. For each indicator:
+Run `python3 tools/clis/indicator.py split <file> --column N --header --json` (or `classify`/`extract`) before anything else. It refangs, types, validates and de-duplicates in one pass, offline and free — and it stops you spending quota on RFC1918 addresses, opaque tokens and malformed values. Then, for each indicator:
 1. Determine type (IPv4, IPv6, domain, URL, hash, email)
-2. Validate format (regex check)
-3. Deduplicate
+2. Validate format and note the structural risk signals
+3. De-duplicate (case-insensitively; report invalid inputs rather than dropping them silently)
 
 ### Step 2: Batch and route
 

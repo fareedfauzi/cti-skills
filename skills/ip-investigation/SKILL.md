@@ -161,6 +161,24 @@ recommended_next_steps:
 
 Respect the lookup skills' own rate limits. Parallelizing 5 lookups on one IP = 5 API calls total, well within all free tiers. Don't loop over a list without throttling — use `/ioc-enrichment-workflow` for bulk.
 
+## Additional sources (2.1.0)
+
+Beyond the tier-1 set above, these change the answer on specific IP questions. Reach for one when the triage verdict is ambiguous, not as a matter of course.
+
+| Skill | Use it when | Adds |
+|---|---|---|
+| `/lookup-threatfox` | family attribution | malware family + first/last seen for the IP as C2 |
+| `/lookup-urlhaus` | payload hosting | whether the IP hosted a malware URL and its current status |
+| `/lookup-validin` + `/lookup-silentpush` | historical context | passive-DNS history, prior resolutions, infrastructure drift |
+| `/lookup-driftnet` | cluster context | which other hosts/certs share the IP's history |
+| `/lookup-threatbook` | APAC bias | Chinese-ecosystem coverage where western feeds are thin |
+| `/lookup-pulsedive` | feed cross-reference | aggregated risk + linked indicators (`--lazy` in loops) |
+| `/lookup-kaspersky-tip` | verdict + related | reputation plus related samples/URLs for the same host |
+| `/lookup-threatcluster` | clustering (costly) | 1 credit per lookup — check with `me` first |
+| `/lookup-hybrid-analysis` | host seen in a detection | samples that contacted this IP during detonation |
+| `/lookup-zoomeye` + `/lookup-netlas` | service fingerprint | banners, ports, TLS certs, favicon hashes to pivot on |
+| `/lookup-leakix` | exposure question | whether the host itself leaks data or exposes an admin surface |
+
 ## Related skills
 
 - `/domain-investigation`, `/hash-investigation`, `/url-investigation` — sibling investigation skills

@@ -156,6 +156,18 @@ recommended_next_steps: <...>
 - **URL with auth tokens / sensitive query params** — scrub before submitting anywhere public. If you cannot scrub, don't scan — note limitation instead.
 - **Already-dead URL** — URLScan may report no response; check archive.org / urlscan history; don't assume benign.
 
+## Additional sources (2.1.0)
+
+| Skill | Use it when | Adds |
+|---|---|---|
+| `/lookup-urlhaus` | payload status | whether the URL is live/down and what it served |
+| `/lookup-threatfox` | family attribution | family/role where the URL is a C2 or payload IOC |
+| `/lookup-commoncrawl-wayback` | taken down or cloaking | archived copies of the page and response codes over time |
+| `/lookup-hybrid-analysis` | detonation | what the URL did when executed in a sandbox |
+| `/lookup-kaspersky-tip` | verdict + related | reputation plus related URLs/samples |
+| `/lookup-pulsedive` | cross-feed risk | aggregated risk and linked indicators |
+| `/lookup-threatcluster` | clustering (costly) | labelled clusters the URL belongs to |
+
 ## Related skills
 
 - `/ip-investigation`, `/domain-investigation`, `/hash-investigation`

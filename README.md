@@ -42,8 +42,9 @@ That's it. If you get stuck, type `/cti-setup` to fix keys, or `npx github:Liber
 
 ## What's in the pack
 
-- **78 skills** covering analytical tradecraft, CTI methodology, detection engineering, intelligence production, and living knowledge cells on China, Russia, Iran, DPRK cyber espionage, ransomware, infostealers, initial access brokers, and more.
-- **14 threat-intel integrations** — Liberty91, VirusTotal, URLScan.io, Shodan, AbuseIPDB, GreyNoise, AlienVault OTX, Censys, MISP, OpenCTI, Ransomware.live, ReversingLabs, CrowdStrike Falcon Intelligence, Microsoft Sentinel. Each exposed as a lookup skill any other skill can chain.
+- **101 skills** covering analytical tradecraft, CTI methodology, detection engineering, intelligence production, and living knowledge cells on China, Russia, Iran, DPRK cyber espionage, ransomware, infostealers, initial access brokers, and more.
+- **35 threat-intel integrations** — Liberty91, VirusTotal, URLScan.io, Shodan, AbuseIPDB, GreyNoise, AlienVault OTX, Censys, MISP, OpenCTI, Ransomware.live, ReversingLabs, CrowdStrike Falcon Intelligence, Microsoft Sentinel, the abuse.ch family (ThreatFox, URLhaus, MalwareBazaar, YARAify), the sandboxes (Triage, Hybrid Analysis), reputation and clustering (Kaspersky TIP, Pulsedive, ThreatBook, ThreatCluster), passive DNS and history (Validin, Silent Push, Driftnet, Netlas), attack surface and exposure (FOFA, ZoomEye, LeakIX, DNSDumpster), sample availability (MalShare), historic content (Common Crawl + Wayback), and leak-site tracking (RansomLook). Each exposed as a lookup skill any other skill can chain, and every new one is retrieval-only: no submit, upload, scan or download verbs.
+- **Offline indicator handling** — `/indicator-classification` refangs, defangs, types, validates, de-duplicates and risk-flags indicators with no key and no network; `/multi-provider-indicator-enrichment` then plans the cheapest provider set per type and reconciles conflicting verdicts into one graded answer.
 - **Local MITRE ATT&CK dataset** — TTP mapping without network calls.
 - **Tradecraft vocabularies** — TLP, NATO Admiralty Scale, MISP confidence, probability yardstick. Auto-applied by the orchestrator; also invokable directly.
 - **Evidence grading by default** — provenance resolved by script or platform, claims anchored to source sentences, grades from a published rubric with hard caps. Hypothesis testing and assessments grade their evidence first, and label the result when you skip it.
@@ -67,7 +68,7 @@ Then run `/cti-setup` inside Claude Code to add API keys.
 ```bash
 npx github:Liberty91LTD/cti-skills
 ```
-Copies all 78 skills + tool integrations + plugin manifest into the current directory. Use `--target <dir>` to install elsewhere, or `npx github:Liberty91LTD/cti-skills list` to browse skills first.
+Copies all 101 skills + tool integrations + plugin manifest into the current directory. Use `--target <dir>` to install elsewhere, or `npx github:Liberty91LTD/cti-skills list` to browse skills first.
 
 ### Git clone (for development or contribution)
 
@@ -234,11 +235,12 @@ All skills live flat under `skills/` and are user-invocable as `/<skill-name>`. 
 - **Investigation** — `/ip-investigation`, `/domain-investigation`, `/hash-investigation`, `/url-investigation`
 - **Analysis** — `/threat-actor-profiling`, `/ach`, `/indicator-pivoting`, `/campaign-tracking`, `/malware-analysis`, `/threat-assessment`, `/control-coverage-mapping` (which techniques your controls actually stop, and how well), `/horizon-scanning`, `/key-assumptions-check`, `/devils-advocacy`, `/structured-analytic-techniques`
 - **Tradecraft rigor** — `/quality-of-information-check` (grade every claim before you reason from it), `/source-provenance` (trace an article to its originating source), `/claim-extraction` (split a report into typed, anchored claims), `/tlp-guide`, `/source-assessment`, `/confidence-levels`, `/likelihood-language`
-- **Production** — `/intelligence-writing`, `/writing-assessments`, `/quality-control`, `/ioc-export`, `/stix-bundle`, `/ioc-enrichment-workflow`
+- **Production** — `/intelligence-writing`, `/writing-assessments`, `/quality-control`, `/ioc-export`, `/stix-bundle`, `/ioc-enrichment-workflow`, `/indicator-classification` (offline refang/defang/type/validate/extract), `/multi-provider-indicator-enrichment` (provider selection + verdict reconciliation)
 - **Detection engineering** — `/sigma-writing`, `/yara-writing`, `/kql-writing`
 - **Knowledge cells** — `/china-cyber-espionage`, `/russia-cyber-espionage`, `/iran-cyber-espionage`, `/dprk-cyber-espionage`, `/ransomware-ecosystem`, `/infostealers`, `/initial-access-brokers`, `/phishing-social-engineering`, `/supply-chain-threats`, `/carding-financial-fraud`, `/hacktivism`
 - **OSINT + collection** — `/osint-methodology`, `/darkweb-collection`, `/vulnerability-intelligence`
 - **Lookups** — `/lookup-liberty91` (first-party: deduplicated occurrences, threat library, IOCs — query + write), `/lookup-virustotal`, `/lookup-otx`, `/lookup-urlscan`, `/lookup-shodan`, `/lookup-abuseipdb`, `/lookup-greynoise`, `/lookup-censys`, `/lookup-misp` (two-way: query + write), `/lookup-opencti` (two-way: knowledge-base query + write), `/lookup-ransomwarelive`, `/lookup-reversinglabs`, `/lookup-crowdstrike` (IOC reputation + threat-actor / TTP / report intelligence), `/lookup-sentinel` (hunt your own Sentinel workspace: IOC exposure sweeps + ATT&CK TTP hunts, table-adaptive KQL), `/mitre-attack`
+- **Lookups added in 2.1.0** — `/lookup-threatfox`, `/lookup-urlhaus`, `/lookup-malwarebazaar`, `/lookup-yaraify`, `/lookup-triage`, `/lookup-hybrid-analysis`, `/lookup-kaspersky-tip`, `/lookup-validin`, `/lookup-pulsedive`, `/lookup-fofa`, `/lookup-zoomeye`, `/lookup-netlas`, `/lookup-leakix`, `/lookup-threatbook`, `/lookup-silentpush`, `/lookup-driftnet`, `/lookup-dnsdumpster`, `/lookup-malshare`, `/lookup-threatcluster`, `/lookup-commoncrawl-wayback`, `/lookup-ransomlook` — see [`tools/REGISTRY.md`](tools/REGISTRY.md)
 - **Management** — `/pir-management`, `/stakeholder-management`, `/feedback-loops`, `/sops`, `/maturity-assessment`, `/intelligence-sharing`
 - **Methodology** — `/cti-hyperloop` (optional operating doctrine)
 
@@ -262,6 +264,23 @@ Optional. The pack degrades gracefully — skills skip enrichments for which no 
 | ReversingLabs A1000 | `REVERSINGLABS_USER` + `REVERSINGLABS_PASSWORD` | licensed (Spectra Analyze) |
 | CrowdStrike Falcon Intelligence | `CROWDSTRIKE_CLIENT_ID` + `CROWDSTRIKE_CLIENT_SECRET` | licensed (Falcon Intelligence) |
 | Microsoft Sentinel | `SENTINEL_TENANT_ID` + `SENTINEL_CLIENT_ID` + `SENTINEL_CLIENT_SECRET` + `SENTINEL_WORKSPACE_ID` | your Azure tenancy (read-only app registration) |
+| abuse.ch (ThreatFox, URLhaus, MalwareBazaar, YARAify) | `ABUSECH_AUTH_KEY` | shared per-key quota, free account |
+| Hatching Triage | `TRIAGE_API_KEY` | free tier on the public corpus |
+| Hybrid Analysis | `HYBRID_ANALYSIS_API_KEY` | a few req/min free |
+| Kaspersky TIP | `KASPERSKY_TIP_API_KEY` | free for researchers |
+| Validin | `VALIDIN_API_KEY` | free tier + paid credits |
+| Pulsedive | `PULSEDIVE_API_KEY` | keyed daily cap |
+| FOFA | `FOFA_API_KEY` | monthly credit pool |
+| ZoomEye | `ZOOMEYE_API_KEY` | limited monthly quota |
+| Netlas | `NETLAS_API_KEY` | limited daily queries |
+| LeakIX | `LEAKIX_API_KEY` | unauthenticated reads throttled |
+| ThreatBook | `THREATBOOK_API_KEY` | ~tens/day (community) |
+| Silent Push | `SILENT_PUSH_API_KEY` | daily credit allowance (Community) |
+| Driftnet | `DRIFTNET_API_TOKEN` | credit-based per query |
+| DNSDumpster | `DNSDUMPSTER_API_KEY` | 1 request / 2 seconds |
+| MalShare | `MALSHARE_API_KEY` | a few req/min free |
+| ThreatCluster | `THREATCLUSTER_API_KEY` | 1 credit/lookup, ~100/day (Free) |
+| RansomLook | `RANSOMLOOK_API_KEY` (optional) | public API is keyless |
 
 Three ways to configure:
 
@@ -302,7 +321,7 @@ Forks and PRs welcome from anyone. Merges reserved to Liberty91 Ltd maintainers.
 
 ## Status
 
-Version 2.0.0 — see [VERSIONS.md](VERSIONS.md) for per-skill versions and changelog.
+Version 2.1.0 — see [VERSIONS.md](VERSIONS.md) for per-skill versions and changelog.
 
 ## License
 

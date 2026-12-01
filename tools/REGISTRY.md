@@ -5,7 +5,7 @@ External threat-intelligence integrations in the `cti-skills` pack. Each has:
 - An **integration guide** (`tools/integrations/<api>.md`) — auth setup, rate limits, Admiralty defaults
 - A **CLI** (`tools/clis/<api>.js`) — zero-dependency Node.js wrapper the skill shells out to
 
-All Node CLIs share the same invocation pattern: `node tools/clis/<api>.js <type> <value> [--dry-run]`. They read API keys from environment variables (set via `./scripts/setup.sh` or your shell rc). _Exception: ReversingLabs, CrowdStrike, and Microsoft Sentinel ship Python-only — RL/CS auth requires a token exchange the official SDK handles, and Sentinel's query surface (KQL in, tables out) doesn't fit the `<type> <value>` pattern._
+All Node CLIs share the same invocation pattern: `node tools/clis/<api>.js <type> <value> [--dry-run]`. They read API keys from environment variables (set via `./scripts/setup.sh` or your shell rc). _Python-only integrations: ReversingLabs, CrowdStrike, Microsoft Sentinel, the four abuse.ch services (ThreatFox, URLhaus, MalwareBazaar, YARAify), the sandboxes (Triage, Hybrid Analysis), and the passive-DNS/scan/sample sources added in 2.2.0 (Kaspersky TIP, Validin, Pulsedive, FOFA, ZoomEye, Netlas, LeakIX, ThreatBook, Silent Push, Driftnet, DNSDumpster, MalShare, ThreatCluster, Common Crawl/Wayback, RansomLook). RL/CS auth needs a token exchange the official SDK handles; Sentinel's query surface (KQL in, tables out) doesn't fit `<type> <value>`; the rest share `tools/clis/_lookup_common.py`, which standardises exit codes, `--dry-run`, key redaction and read-only verbs._
 
 **Python CLIs with richer endpoint coverage** are now provided for every integration:
 
@@ -50,6 +50,27 @@ The Node and Python CLIs are complementary — Node for fast inline lookups in i
 | [ReversingLabs A1000](integrations/reversinglabs.md) | `/lookup-reversinglabs` | `REVERSINGLABS_USER` + `REVERSINGLABS_PASSWORD` (+ optional `REVERSINGLABS_HOST`) | hash, url, domain, ip | undocumented; 429 + Retry-After | A2 |
 | [CrowdStrike Falcon Intelligence](integrations/crowdstrike.md) | `/lookup-crowdstrike` | `CROWDSTRIKE_CLIENT_ID` + `CROWDSTRIKE_CLIENT_SECRET` (+ optional `CROWDSTRIKE_BASE_URL`) | ip, domain, hash, url, actor, report, MITRE | per-tenant; 429 + Retry-After | A2 |
 | [Microsoft Sentinel](integrations/sentinel.md) | `/lookup-sentinel` | `SENTINEL_TENANT_ID` + `SENTINEL_CLIENT_ID` + `SENTINEL_CLIENT_SECRET` + `SENTINEL_WORKSPACE_ID` | KQL query, TTP hunt, IOC sweep, tables | 200 queries/30s; 429 + Retry-After | A2 (your own telemetry) |
+| [ThreatFox](integrations/threatfox.md) | `/lookup-threatfox` | `ABUSECH_AUTH_KEY` | ip, domain, url, hash | shared abuse.ch per-key quota | B2 |
+| [URLhaus](integrations/urlhaus.md) | `/lookup-urlhaus` | `ABUSECH_AUTH_KEY` | url, domain, ip, hash | shared abuse.ch per-key quota | B2 |
+| [MalwareBazaar](integrations/malwarebazaar.md) | `/lookup-malwarebazaar` | `ABUSECH_AUTH_KEY` | hash | shared abuse.ch per-key quota | B2 |
+| [YARAify](integrations/yaraify.md) | `/lookup-yaraify` | `ABUSECH_AUTH_KEY` | hash | shared abuse.ch per-key quota | B2 (rules C3) |
+| [Hatching Triage](integrations/triage.md) | `/lookup-triage` | `TRIAGE_API_KEY` | hash | per-account quota; tier-gated sections | B2 |
+| [Hybrid Analysis](integrations/hybrid-analysis.md) | `/lookup-hybrid-analysis` | `HYBRID_ANALYSIS_API_KEY` | hash, domain, ip, url | a few req/min (free) | B2 |
+| [Kaspersky TIP](integrations/kaspersky-tip.md) | `/lookup-kaspersky-tip` | `KASPERSKY_TIP_API_KEY` | hash, ip, domain, url | per-key quota; section caps | B2 (actor links C3) |
+| [Validin](integrations/validin.md) | `/lookup-validin` | `VALIDIN_API_KEY` | domain, ip, hash, cert | credit-based per endpoint | B2 |
+| [Pulsedive](integrations/pulsedive.md) | `/lookup-pulsedive` | `PULSEDIVE_API_KEY` | ip, domain, url, hash | anonymous throttled; keyed daily cap | B2 (score C2/C3) |
+| [FOFA](integrations/fofa.md) | `/lookup-fofa` | `FOFA_API_KEY` | search query | monthly credit pool; 100/page | B2 |
+| [ZoomEye](integrations/zoomeye.md) | `/lookup-zoomeye` | `ZOOMEYE_API_KEY` | ip, domain | limited monthly quota (free) | B2 |
+| [Netlas](integrations/netlas.md) | `/lookup-netlas` | `NETLAS_API_KEY` | ip, domain, cert | limited daily queries (free) | B2 |
+| [LeakIX](integrations/leakix.md) | `/lookup-leakix` | `LEAKIX_API_KEY` | ip, domain | unauthenticated heavily throttled | B2 (severity C3) |
+| [ThreatBook](integrations/threatbook.md) | `/lookup-threatbook` | `THREATBOOK_API_KEY` | ip, domain | ~tens/day (community) | B2 |
+| [Silent Push](integrations/silentpush.md) | `/lookup-silentpush` | `SILENT_PUSH_API_KEY` | domain, ip | daily credit allowance (free) | B2 |
+| [Driftnet](integrations/driftnet.md) | `/lookup-driftnet` | `DRIFTNET_API_TOKEN` | ip, domain, cert | credit-based per query | B2 (clusters C3) |
+| [DNSDumpster](integrations/dnsdumpster.md) | `/lookup-dnsdumpster` | `DNSDUMPSTER_API_KEY` | domain | 1 req / 2 s (CLI-enforced) | B2 |
+| [MalShare](integrations/malshare.md) | `/lookup-malshare` | `MALSHARE_API_KEY` | hash | a few req/min (free) | B2 |
+| [ThreatCluster](integrations/threatcluster.md) | `/lookup-threatcluster` | `THREATCLUSTER_API_KEY` | ip, domain, hash, url | 1 credit/lookup; ~100/day (Free), 7-day window | B2 (clusters C3) |
+| [Common Crawl + Wayback](integrations/commoncrawl-wayback.md) | `/lookup-commoncrawl-wayback` | none (public) | url, domain | IA CDX rate-limited; 429 back-off | B2 |
+| [RansomLook](integrations/ransomlook.md) | `/lookup-ransomlook` | `RANSOMLOOK_API_KEY` (optional) | victim, group | unmetered, not crawl-friendly | B2 (claims D1–D2) |
 
 Plus one local reference:
 
