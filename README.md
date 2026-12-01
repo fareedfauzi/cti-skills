@@ -42,7 +42,7 @@ That's it. If you get stuck, type `/cti-setup` to fix keys, or `npx github:Liber
 
 ## What's in the pack
 
-- **101 skills** covering analytical tradecraft, CTI methodology, detection engineering, intelligence production, and living knowledge cells on China, Russia, Iran, DPRK cyber espionage, ransomware, infostealers, initial access brokers, and more.
+- **102 skills** covering analytical tradecraft, CTI methodology, detection engineering, intelligence production, and living knowledge cells on China, Russia, Iran, DPRK cyber espionage, ransomware, infostealers, initial access brokers, and more.
 - **35 threat-intel integrations** — Liberty91, VirusTotal, URLScan.io, Shodan, AbuseIPDB, GreyNoise, AlienVault OTX, Censys, MISP, OpenCTI, Ransomware.live, ReversingLabs, CrowdStrike Falcon Intelligence, Microsoft Sentinel, the abuse.ch family (ThreatFox, URLhaus, MalwareBazaar, YARAify), the sandboxes (Triage, Hybrid Analysis), reputation and clustering (Kaspersky TIP, Pulsedive, ThreatBook, ThreatCluster), passive DNS and history (Validin, Silent Push, Driftnet, Netlas), attack surface and exposure (FOFA, ZoomEye, LeakIX, DNSDumpster), sample availability (MalShare), historic content (Common Crawl + Wayback), and leak-site tracking (RansomLook). Each exposed as a lookup skill any other skill can chain, and every new one is retrieval-only: no submit, upload, scan or download verbs.
 - **Offline indicator handling** — `/indicator-classification` refangs, defangs, types, validates, de-duplicates and risk-flags indicators with no key and no network; `/multi-provider-indicator-enrichment` then plans the cheapest provider set per type and reconciles conflicting verdicts into one graded answer.
 - **Local MITRE ATT&CK dataset** — TTP mapping without network calls.
@@ -68,7 +68,7 @@ Then run `/cti-setup` inside Claude Code to add API keys.
 ```bash
 npx github:Liberty91LTD/cti-skills
 ```
-Copies all 101 skills + tool integrations + plugin manifest into the current directory. Use `--target <dir>` to install elsewhere, or `npx github:Liberty91LTD/cti-skills list` to browse skills first.
+Copies all 102 skills + tool integrations + plugin manifest into the current directory. Use `--target <dir>` to install elsewhere, or `npx github:Liberty91LTD/cti-skills list` to browse skills first.
 
 ### Git clone (for development or contribution)
 
@@ -146,6 +146,20 @@ Load the Iran knowledge cell.
 /pir-management
 ```
 Set up Priority Intelligence Requirements.
+
+## What's new in 2.2
+
+**Intelligence production.** The pack could analyse a question and write it up. It could not answer the question a CTI manager actually asks on a Monday: *which of these seventeen requests becomes a product, for whom, by when, at what confidence, signed off by whom* — and *what do we cut when the deadline moves*.
+
+`/intelligence-production` is that runbook. It does not analyse or draft; it holds the **work order** — the decision the product supports, the consumer by role, the deadline and its reason, the handling caveat, the release authority, and the sufficiency condition that says when collection is finished — then routes each of the eight stages to the skill that does the work and applies an exit test before the next one starts.
+
+Three things it enforces that teams usually leave to judgment instead:
+
+- **Product type sets the ceiling, not the effort.** Nine product types from flash to estimate, each with a latency budget, a length and a confidence ceiling. A flash written in ninety minutes on ungraded reporting is capped at Moderate and its header says `Evidence basis: ungraded`. Fast is fine; fast claiming High is not.
+- **Two clocks, one rule.** The decision clock is external and immovable; the production clock compresses only by cutting *scope* — fewer questions, a narrower window, an explicit "not assessed". Grading and review are never what gets cut, and confidence never rises to fit a deadline.
+- **Named failure modes with named fixes.** Product thin but on time, consensus that is one vendor mirrored twice, confidence that crept up in the edit, collection that ran to the deadline, the fifth overlapping product, the product nobody reads. Each is a symptom, a cause and the gate that catches it.
+
+It also carries the unglamorous parts: capacity limits and the triage order when demand exceeds supply, who to tell when a product is displaced, dissemination records so a correction can find every recipient, and the close-out question that decides whether the product should exist at all.
 
 ## What's new in 2.1
 
@@ -276,7 +290,7 @@ All skills live flat under `skills/` and are user-invocable as `/<skill-name>`. 
 - **Investigation** — `/ip-investigation`, `/domain-investigation`, `/hash-investigation`, `/url-investigation`
 - **Analysis** — `/threat-actor-profiling`, `/ach`, `/indicator-pivoting`, `/campaign-tracking`, `/malware-analysis`, `/threat-assessment`, `/control-coverage-mapping` (which techniques your controls actually stop, and how well), `/horizon-scanning`, `/key-assumptions-check`, `/devils-advocacy`, `/structured-analytic-techniques`
 - **Tradecraft rigor** — `/quality-of-information-check` (grade every claim before you reason from it), `/source-provenance` (trace an article to its originating source), `/claim-extraction` (split a report into typed, anchored claims), `/tlp-guide`, `/source-assessment`, `/confidence-levels`, `/likelihood-language`
-- **Production** — `/intelligence-writing`, `/writing-assessments`, `/quality-control`, `/ioc-export`, `/stix-bundle`, `/ioc-enrichment-workflow`, `/indicator-classification` (offline refang/defang/type/validate/extract), `/multi-provider-indicator-enrichment` (provider selection + verdict reconciliation)
+- **Production** — `/intelligence-production` (the production cycle, gates and work order), `/intelligence-writing`, `/writing-assessments`, `/quality-control`, `/ioc-export`, `/stix-bundle`, `/ioc-enrichment-workflow`, `/indicator-classification` (offline refang/defang/type/validate/extract), `/multi-provider-indicator-enrichment` (provider selection + verdict reconciliation)
 - **Detection engineering** — `/sigma-writing`, `/yara-writing`, `/kql-writing`
 - **Knowledge cells** — `/china-cyber-espionage`, `/russia-cyber-espionage`, `/iran-cyber-espionage`, `/dprk-cyber-espionage`, `/ransomware-ecosystem`, `/infostealers`, `/initial-access-brokers`, `/phishing-social-engineering`, `/supply-chain-threats`, `/carding-financial-fraud`, `/hacktivism`
 - **OSINT + collection** — `/osint-methodology`, `/darkweb-collection`, `/vulnerability-intelligence`
@@ -362,7 +376,7 @@ Forks and PRs welcome from anyone. Merges reserved to Liberty91 Ltd maintainers.
 
 ## Status
 
-Version 2.1.0 — see [VERSIONS.md](VERSIONS.md) for per-skill versions and changelog.
+Version 2.2.0 — see [VERSIONS.md](VERSIONS.md) for per-skill versions and changelog.
 
 ## License
 

@@ -35,6 +35,7 @@ Activate on any of these user intents:
 | "Track this campaign" | `/campaign-tracking` |
 | "Analyze this malware sample" | `/malware-analysis` |
 | "Write a threat assessment on X" | `/threat-assessment` + `/writing-assessments` + `/intelligence-writing` |
+| "Produce a report on X by Friday" / "write a flash" / "weekly product" / "who signs this off" / "what TLP does this go out under" | `/intelligence-production` (work order, product type, gates) → the stage skills it names |
 | "Enrich this IOC list" | `/ioc-enrichment-workflow` → appropriate `lookup-*` skills → `/ioc-export` |
 | "Write detection rules for X" | `/sigma-writing` / `/yara-writing` / `/kql-writing` |
 | "What type of indicator is this" / "clean up this IOC list" / "defang this" / "pull the IOCs out of this text" | `/indicator-classification` (offline, no key) |

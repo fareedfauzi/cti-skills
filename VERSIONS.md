@@ -10,7 +10,7 @@ Agents should check this file on session start and warn the user if 2+ skills ha
 
 ## Pack version
 
-**cti-skills:** 2.1.0 (2026-12-01)
+**cti-skills:** 2.2.0 (2026-12-01)
 
 ## Skills
 
@@ -77,6 +77,7 @@ Knowledge cells decay faster than other skills — update the `Last updated` col
 | Skill | Version | Last updated |
 |---|---|---|
 | `confidence-levels` | 2.0.0 | 2026-09-27 |
+| `intelligence-production` | 1.0.0 | 2026-12-01 |
 | `intelligence-writing` | 1.1.0 | 2026-09-27 |
 | `ioc-enrichment-workflow` | 2.1.0 | 2026-05-14 |
 | `ioc-export` | 2.0.0 | 2026-09-27 |
@@ -155,6 +156,13 @@ These remain for reference but agents should prefer the `lookup-*` skills above.
 | `virustotal-api` | 1.0.0 | 2026-04-20 | superseded by `lookup-virustotal` |
 
 ## Changelog
+
+### 2.2.0 — 2026-12-01
+
+One new skill closing the gap between analysis and delivery.
+
+- **`intelligence-production` 1.0.0.** The production cycle as a runbook with gates: requirement intake, product selection by decision latency, collection sufficiency, evidence grading, analysis, drafting, review, dissemination, close-out. It holds the work order — decision supported, consumer, deadline and its reason, handling caveat, release authority, sufficiency condition — and routes every stage to the skill that does the work. Adds product types with confidence ceilings (a flash written in ninety minutes is capped at Moderate and says `Evidence basis: ungraded`), stage exit tests (`gate 6` rejects any confidence raised between analysis and draft), the two-clocks rule (cut scope, never grading or review), capacity and triage order, and eight named production failure modes. It does not analyse or write prose; it refuses to let a product leave a stage unmet.
+- **Touched:** `cti-orchestrator` routes delivery-shaped requests here; README lists it under Production and documents the release.
 
 ### 2.1.0 — 2026-12-01
 
