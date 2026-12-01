@@ -10,7 +10,7 @@ Imagine you're investigating something suspicious on the internet — a weird li
 
 This pack teaches Claude Code (an AI coding assistant) how to do all of that for you. You type a question in plain English, and Claude:
 
-1. **Looks the thing up** in fourteen trusted threat-intel sources (Liberty91, VirusTotal, Shodan, AbuseIPDB, and others) — and, if you connect your Microsoft Sentinel, in your own logs too.
+1. **Looks the thing up** in thirty-five threat-intel sources (Liberty91, VirusTotal, Shodan, AbuseIPDB, the abuse.ch family, three sandboxes, four scan engines, and others) — and, if you connect your Microsoft Sentinel, in your own logs too.
 2. **Pulls together** what they all say about it.
 3. **Writes you a report** in the format real threat analysts use — with confidence ratings, sources, and a clear bottom line.
 
@@ -146,6 +146,47 @@ Load the Iran knowledge cell.
 /pir-management
 ```
 Set up Priority Intelligence Requirements.
+
+## What's new in 2.1
+
+IOC search and enrichment. The pack could already tell you what VirusTotal, Shodan or CrowdStrike thought of an indicator. It can now answer three questions it could not before: **what kind of indicator is this at all**, **what does it belong to**, and **what do I do when the sources disagree**.
+
+### Twenty-one new lookups, grouped by the question they answer
+
+| Question | Skills |
+|---|---|
+| Is this a known C2, payload host, or catalogue sample? | `/lookup-threatfox`, `/lookup-urlhaus`, `/lookup-malwarebazaar`, `/lookup-yaraify` |
+| What does the sample actually do? | `/lookup-triage`, `/lookup-hybrid-analysis` |
+| What reputation and cluster does it sit in? | `/lookup-kaspersky-tip`, `/lookup-pulsedive`, `/lookup-threatbook`, `/lookup-threatcluster` |
+| Where was it before, and what does it share? | `/lookup-validin`, `/lookup-silentpush`, `/lookup-driftnet`, `/lookup-netlas` |
+| What is exposed and answering? | `/lookup-fofa`, `/lookup-zoomeye`, `/lookup-leakix`, `/lookup-dnsdumpster` |
+| Can I get the sample, and what did it look like before? | `/lookup-malshare`, `/lookup-commoncrawl-wayback` |
+| Is this victim already claimed by a ransomware group? | `/lookup-ransomlook` |
+
+Two of them need no key at all (`commoncrawl-wayback`, `ransomlook`), four share a single abuse.ch Auth-Key, and every one is documented with its free tier in [`tools/REGISTRY.md`](tools/REGISTRY.md) and [`skills/cti-setup`](skills/cti-setup/SKILL.md).
+
+**Retrieval only, by design.** Not one of the new CLIs can submit a URL for scanning, upload a sample, trigger a crawl, report a false positive, or download malware. They read public data and nothing else. Each skill and integration doc states exactly what is withheld and why — the pack is a research tool that runs on workstations, not a scanning service.
+
+### Indicator classification — `/indicator-classification`
+
+**The cheapest step in any investigation is the one before the API call.** Paste a spreadsheet column, an email body, or a chat log and this skill refangs (`hxxp://evil[.]com` to the live value), defangs for safe reporting, types each value, validates it, de-duplicates it, and flags structural risk — abused TLDs, free-hosting parents, deep subdomain nesting, lure words, punycode homoglyphs, payload extensions, plaintext HTTP on odd ports.
+
+It runs **entirely offline**. No key, no quota, no network, which also means it is safe to run on material you would not send to a third party: victim data, internal hostnames, unreleased IOCs. Its risk level is a lead, never a verdict — the output says so.
+
+### Multi-provider enrichment — `/multi-provider-indicator-enrichment`
+
+**One indicator, several sources, one answer.** This skill picks the cheapest sufficient provider set for the indicator type (GreyNoise before VirusTotal on an IP; search before report on a sandbox; `--lazy` in loops; credit checks before ThreatCluster), runs them in parallel, then reconciles the results instead of averaging them.
+
+The reconciliation ladder is the point: empirical observation beats an aggregate score, a named source beats an unnamed one, recency breaks ties, shared infrastructure weakens everything, and a disagreement is reported as a disagreement. Five providers agreeing on the same abuse.ch record is one fact, not five.
+
+### What changed for existing users
+
+- **Composite skills pick up the new sources.** `/ip-investigation`, `/domain-investigation`, `/hash-investigation`, `/url-investigation` and `/indicator-pivoting` each gained an "Additional sources" block saying which of the new lookups apply, and when they are worth the quota.
+- **`/ioc-enrichment-workflow` gains a deeper pass.** Its default routing is unchanged; a second tier of lookups is now listed for when the verdict is ambiguous or the question is "what else does this belong to".
+- **`/ioc-enrichment-workflow` starts with `/indicator-classification`.** Classify and de-duplicate offline before spending quota on values that are RFC1918, opaque tokens or malformed.
+- **`/cti-orchestrator`'s lookup catalog** lists all 35 integrations with their default Admiralty grades and their quota traps.
+- **Setup:** `./scripts/setup.sh` gained 17 services and matching `--flag=` handlers; `--verify` dry-runs each new CLI. `ABUSECH_AUTH_KEY` covers all four abuse.ch services.
+- **Pack bumped to 2.1.0**, so plugin caches rotate. Per-skill versions and the full changelog are in [VERSIONS.md](VERSIONS.md).
 
 ## What's new in 2.0
 
