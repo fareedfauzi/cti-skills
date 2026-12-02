@@ -10,7 +10,7 @@ Agents should check this file on session start and warn the user if 2+ skills ha
 
 ## Pack version
 
-**cti-skills:** 2.3.0 (2026-12-01)
+**cti-skills:** 2.4.0 (2026-12-01)
 
 ## Skills
 
@@ -39,6 +39,27 @@ Agents should check this file on session start and warn the user if 2+ skills ha
 | `osint-methodology` | 1.0.0 | 2026-04-20 |
 | `threat-actor-profiling` | 1.1.0 | 2026-09-27 |
 | `vulnerability-intelligence` | 1.0.0 | 2026-04-20 |
+
+### C2 & infrastructure
+| Skill | Version | Last updated |
+|---|---|---|
+| `c2-hunting-queries` | 1.0.0 | 2026-12-01 |
+| `c2-tool-exposure-check` | 1.0.0 | 2026-12-01 |
+| `infrastructure-hunt-scoring` | 1.0.0 | 2026-12-01 |
+| `fingerprint-pivoting` | 1.0.0 | 2026-12-01 |
+| `pivot-noise-suppression` | 1.0.0 | 2026-12-01 |
+| `infrastructure-clustering` | 1.0.0 | 2026-12-01 |
+| `infra-pivot-graph` | 1.0.0 | 2026-12-01 |
+| `open-directory-triage` | 1.0.0 | 2026-12-01 |
+| `infrastructure-drift-monitoring` | 1.0.0 | 2026-12-01 |
+
+### Hunting & detection
+| Skill | Version | Last updated |
+|---|---|---|
+| `rarity-weighted-attribution` | 1.0.0 | 2026-12-01 |
+| `node-role-hypothesis` | 1.0.0 | 2026-12-01 |
+| `defensive-playbook-generation` | 1.0.0 | 2026-12-01 |
+| `attribution-language-guardrails` | 1.0.0 | 2026-12-01 |
 
 ### Hyperloop
 | Skill | Version | Last updated |
@@ -157,6 +178,29 @@ These remain for reference but agents should prefer the `lookup-*` skills above.
 | `virustotal-api` | 1.0.0 | 2026-04-20 | superseded by `lookup-virustotal` |
 
 ## Changelog
+
+### 2.4.0 — 2026-12-01
+
+The infrastructure layer: thirteen skills that turn passive data into a defensible picture of what a set of hosts is, and stop the three errors that dominate this work — pivoting on noise, clustering on shared artefacts, and calling commodity tooling an attribution.
+
+**New skills — C2 & infrastructure**
+- **`c2-hunting-queries` 1.0.0.** The hunt chain: framework → instance-describing fingerprint → second category → exclusions → score → validate. Per-framework starting points across Shodan, Censys, FOFA, ZoomEye, Netlas, urlscan, SilentPush, Validin (`references/query-patterns.md`), and the anti-patterns it exists to kill: `port:50050`, a favicon hash copied from a writeup, a product string published as a finding.
+- **`c2-tool-exposure-check` 1.0.0.** Exposure profiles for 40 tools — C2 frameworks, phishing panels, RAT panels, security scanners and twelve AI red-team or agent consoles — with a five-rung verification ladder (title → certificate → body/header hash → ownership → intent), snapshot discipline (`first_checked` / `last_checked`), and reporting language that distinguishes an exposure from an attribution. Authorised research deployment is the default hypothesis for an AI console.
+- **`infrastructure-hunt-scoring` 1.0.0.** `scripts/hunt_score.py`: per-signal-kind maximum weight so a certificate reported by five providers counts once, `+10` per extra independent provider, `−20` for a shared-infrastructure marker, cap 100, High/Medium/Low from score plus signal count plus provider count. Weak-kind-only candidates cannot reach High; a single signal never can.
+- **`fingerprint-pivoting` 1.0.0.** JARM, JA3S, JA4, JA4X, certificate SHA-256 and issuer/subject, favicon MMH3, body and header hashes, banner and port profiles — how each is obtained, expressed per engine, and how long it lasts (`references/fingerprints.md`). Carries the rule that decides most arguments: a fingerprint describing *software* is a hunting instrument, one describing an *instance* may support a cluster.
+- **`pivot-noise-suppression` 1.0.0.** `scripts/pivot_check.py` screens values before pivoting: public resolvers, CA/OCSP plumbing, sandbox and reporting platforms, CDN and shared-platform apexes, shorteners, truncated placeholders, private space, generic search terms — each with the pivot that would work instead. `--fail-on-noise` makes it a gate. Includes the six-result test for diagnosing a bad hunt.
+- **`infrastructure-clustering` 1.0.0.** `scripts/cluster_strength.py`: STRONG / SUPPORTING / WEAK / CONTRADICTING per feature kind, category diversity required, contradictions counted and never dropped. Config, campaign and PDB artefacts are strong; certificates, favicons and JARMs are not. One strong overlap alone is Moderate with a "verify it is not a reused template" note.
+- **`infra-pivot-graph` 1.0.0.** Four-layer record (seed, capability, evidence, graph), depth 2 and 50-node budgets by default, provenance on every edge with provider-inferred edges marked, five named stopping conditions, and the explicit list of what a graph may not claim.
+- **`open-directory-triage` 1.0.0.** `scripts/opendir_score.py` scores a listing on inventory: executable-with-script, suspicious filenames, archive-with-binary, kit shape, recency — with web and static extensions excluded so a webroot does not look like staging. Listing time is not upload time, and nothing is ever downloaded.
+- **`infrastructure-drift-monitoring` 1.0.0.** Turning a hunt into a watch: what to monitor (certificate and hash sets over indicators), six delta states, `first_seen` as the field that prevents false "new" reports, cadence matched to rotation speed, an alert template, and signature rot detected before the stakeholder notices.
+
+**New skills — Hunting & detection**
+- **`rarity-weighted-attribution` 1.0.0.** `scripts/rarity_score.py` scores candidates over a local ATT&CK bundle: idf rarity for software and technique overlap, mention weight for explicit reported associations, saturation at 55, and four hard rails — commodity tooling capped at rarity 0.28 and 20%, one rare family 49%, single dimension 54%, technique evidence capped at 16 and never able to create a candidate. Verified against the live corpus: commodity-only evidence returns every group at 20%; `Industroyer` alone returns Sandworm Team at 45%; a reported mention plus corroboration returns 53%.
+- **`node-role-hypothesis` 1.0.0.** Six roles (c2-candidate, payload-host, phishing-host, shared-infrastructure, fast-flux-dns, shared-certificate) from graph position and structured classifications only — never from free text or a hostname — with per-role evidence and a ceiling of Moderate, because passive data does not show the packet. Shared infrastructure is assessed first because it changes what may be blocked.
+- **`defensive-playbook-generation` 1.0.0.** Actions ordered by tier, with three hard guard rails (never block shared or CDN infrastructure by IP, never action weakly linked nodes, never block on a fingerprint), a role-to-action table, a proportionality check (blast radius, reversibility, evidence strength, coverage gain), incident-time sequencing, and an expiry on every block.
+- **`attribution-language-guardrails` 1.0.0.** `scripts/guardrails.py` implements ten rules — absolute attribution verbs, certainty words, unattributed "attributed to", anonymous authority, bare state-sponsored labels, commodity tooling called a fingerprint, undated currency, confidence without basis, asserted motive, false numeric precision — with a rewrite per hit, a five-rung rewrite ladder, and `--strict` for CI. Citations satisfy the basis rules; they never license "is behind".
+
+**Wiring:** `cti-orchestrator` gained thirteen routing rows; README gained a "What's new in 2.4" section and updated counts (116 skills); `marketplace.json`, `VERSIONS.md` and the marketplace metadata agree on 2.4.0.
 
 ### 2.3.0 — 2026-12-01
 

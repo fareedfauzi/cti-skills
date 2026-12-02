@@ -42,9 +42,11 @@ That's it. If you get stuck, type `/cti-setup` to fix keys, or `npx github:Liber
 
 ## What's in the pack
 
-- **103 skills** covering analytical tradecraft, CTI methodology, detection engineering, intelligence production, and living knowledge cells on China, Russia, Iran, DPRK cyber espionage, ransomware, infostealers, initial access brokers, and more.
+- **116 skills** covering analytical tradecraft, CTI methodology, detection engineering, intelligence production, and living knowledge cells on China, Russia, Iran, DPRK cyber espionage, ransomware, infostealers, initial access brokers, and more.
 - **35 threat-intel integrations** — Liberty91, VirusTotal, URLScan.io, Shodan, AbuseIPDB, GreyNoise, AlienVault OTX, Censys, MISP, OpenCTI, Ransomware.live, ReversingLabs, CrowdStrike Falcon Intelligence, Microsoft Sentinel, the abuse.ch family (ThreatFox, URLhaus, MalwareBazaar, YARAify), the sandboxes (Triage, Hybrid Analysis), reputation and clustering (Kaspersky TIP, Pulsedive, ThreatBook, ThreatCluster), passive DNS and history (Validin, Silent Push, Driftnet, Netlas), attack surface and exposure (FOFA, ZoomEye, LeakIX, DNSDumpster), sample availability (MalShare), historic content (Common Crawl + Wayback), and leak-site tracking (RansomLook). Each exposed as a lookup skill any other skill can chain, and every new one is retrieval-only: no submit, upload, scan or download verbs.
 - **Offline indicator handling** — `/indicator-classification` refangs, defangs, types, validates, de-duplicates and risk-flags indicators with no key and no network; `/multi-provider-indicator-enrichment` then plans the cheapest provider set per type and reconciles conflicting verdicts into one graded answer.
+- **Infrastructure tradecraft** — `/pivot-noise-suppression` screens a value before you pivot on it; `/fingerprint-pivoting` separates instance fingerprints from software ones; `/infrastructure-hunt-scoring`, `/infrastructure-clustering` and `/node-role-hypothesis` score, cluster and role the survivors; `/defensive-playbook-generation` turns roles into actions that will not take out a CDN.
+- **Attribution with rails** — `/rarity-weighted-attribution` weights evidence by how rare it is across ATT&CK and caps commodity tooling, single families and single dimensions, so the score cannot outrun the evidence. `/attribution-language-guardrails` keeps the sentence at the same strength as the score.
 - **Knowledge governance** — `/threat-knowledge` holds the cells to a contract: section-level refresh cadence, confidence decay, four staleness states, the source ladder for what may enter a cell, and `scripts/cell_health.py` to measure staleness instead of remembering it.
 - **Local MITRE ATT&CK dataset** — TTP mapping without network calls.
 - **Tradecraft vocabularies** — TLP, NATO Admiralty Scale, MISP confidence, probability yardstick. Auto-applied by the orchestrator; also invokable directly.
@@ -69,7 +71,7 @@ Then run `/cti-setup` inside Claude Code to add API keys.
 ```bash
 npx github:Liberty91LTD/cti-skills
 ```
-Copies all 103 skills + tool integrations + plugin manifest into the current directory. Use `--target <dir>` to install elsewhere, or `npx github:Liberty91LTD/cti-skills list` to browse skills first.
+Copies all 116 skills + tool integrations + plugin manifest into the current directory. Use `--target <dir>` to install elsewhere, or `npx github:Liberty91LTD/cti-skills list` to browse skills first.
 
 ### Git clone (for development or contribution)
 
@@ -147,6 +149,23 @@ Load the Iran knowledge cell.
 /pir-management
 ```
 Set up Priority Intelligence Requirements.
+
+## What's new in 2.4
+
+**The infrastructure layer.** Nine skills for the part of CTI where the most confident work is done on the weakest evidence: a pile of passive hits, a certificate, a favicon, a JARM, and a question nobody has framed properly — *is any of this one thing, and what is it made of*.
+
+Four errors account for most of the damage in this work, and this release is organised against them.
+
+- **Pivoting on noise.** A hunt that returns thousands of hits is not a rich hunt, it is a wrong pivot: a public resolver, an OCSP host, a CDN apex, a sandbox URL, or a value truncated by a provider with an ellipsis. `/pivot-noise-suppression` screens values first and names the pivot that would work instead — issuer plus subject rather than the CA host, the tenant hostname rather than the platform apex. `--fail-on-noise` makes it a gate, and a six-result test diagnoses a hunt that already went wrong.
+- **Clustering on artefacts that are shared by design.** Certificates, favicon hashes and JARMs group hosting neighbours at least as often as campaigns. `/infrastructure-clustering` grades features instead of counting them — config values, campaign identifiers, PDB paths and protocol behaviour are strong; certificates and favicons are supporting; ASN, registrar, ATT&CK technique and victim country are background — and it requires category diversity, keeps contradictions, and reports weak pairs as leads rather than members.
+- **Treating a scan as intelligence.** `/c2-hunting-queries` gives the hunt chain (framework → instance-describing fingerprint → second category → exclusions → score → validate) rather than the first step presented as the method, so `port:50050` never ships as a finding. `/c2-tool-exposure-check` carries 40 tool profiles and a five-rung verification ladder, because the most common explanation for an exposed "team server" is an authorised test lab, and the most common answer for an exposed AI agent console is a researcher who did not mean to publish it.
+- **Calling commodity tooling an attribution.** `/rarity-weighted-attribution` scores candidates by how rare their evidence is across the ATT&CK corpus, then applies four hard rails: commodity tooling capped at 20%, a single distinctive family at 49%, one evidence dimension at 54%, and technique overlap capped at 16 points and unable to create a candidate at all. Run against the live corpus, Cobalt Strike plus Mimikatz plus a technique returns **every** group at 20%. `Industroyer` alone returns Sandworm Team at 45%. A reported actor mention with corroboration returns 53% — *reported association with supporting technical context*, which is what the evidence actually supports.
+
+The rest of the release is the connective tissue those four need. `/infrastructure-hunt-scoring` scores candidates on distinct signal kinds with a provider bonus and a shared-infrastructure penalty, so five providers echoing one certificate counts once. `/fingerprint-pivoting` explains which fingerprints describe an instance (certificate SHA-256, JA4X, body hash) and which describe software (JARM, favicon, banner) — the distinction that decides most clustering arguments. `/node-role-hypothesis` assigns roles from graph position and structured classifications only, never from a hostname, and caps them at Moderate because passive data does not show the packet. `/defensive-playbook-generation` turns roles into ordered actions with the three rails that prevent self-inflicted outages — never block shared infrastructure by IP, never action weakly linked nodes, never block on a fingerprint. `/open-directory-triage` scores a listing on its inventory and states plainly that listing time is not upload time. `/infra-pivot-graph` bounds depth and nodes and marks provider-inferred edges, so a diagram can be defended line by line. `/infrastructure-drift-monitoring` turns a hunt into a watch with delta states and `first_seen`, so a monitor does not report its own history as news.
+
+And one skill for the sentence layer: `/attribution-language-guardrails` lints ten classes of overclaiming — absolute attribution verbs, certainty words, unattributed "attributed to", anonymous authority, bare state-sponsored labels, commodity tooling called a fingerprint, undated currency, confidence without basis, asserted motive, false numeric precision — with a rewrite for each and a five-rung ladder from "reported association" to "assessed with high confidence". Citing a source does not license "is behind".
+
+Two scripts carry the numbers, both standard library and both deterministic: `hunt_score.py` and `rarity_score.py`, plus `cluster_strength.py`, `pivot_check.py`, `opendir_score.py` and `guardrails.py`.
 
 ## What's new in 2.3
 
@@ -313,6 +332,8 @@ All skills live flat under `skills/` and are user-invocable as `/<skill-name>`. 
 - **Analysis** — `/threat-actor-profiling`, `/ach`, `/indicator-pivoting`, `/campaign-tracking`, `/malware-analysis`, `/threat-assessment`, `/control-coverage-mapping` (which techniques your controls actually stop, and how well), `/horizon-scanning`, `/key-assumptions-check`, `/devils-advocacy`, `/structured-analytic-techniques`
 - **Tradecraft rigor** — `/quality-of-information-check` (grade every claim before you reason from it), `/source-provenance` (trace an article to its originating source), `/claim-extraction` (split a report into typed, anchored claims), `/tlp-guide`, `/source-assessment`, `/confidence-levels`, `/likelihood-language`
 - **Production** — `/intelligence-production` (the production cycle, gates and work order), `/intelligence-writing`, `/writing-assessments`, `/quality-control`, `/ioc-export`, `/stix-bundle`, `/ioc-enrichment-workflow`, `/indicator-classification` (offline refang/defang/type/validate/extract), `/multi-provider-indicator-enrichment` (provider selection + verdict reconciliation)
+- **Infrastructure** — `/pivot-noise-suppression` (screen a value before pivoting), `/fingerprint-pivoting`, `/infrastructure-hunt-scoring`, `/infrastructure-clustering`, `/node-role-hypothesis`, `/infra-pivot-graph`, `/c2-hunting-queries`, `/c2-tool-exposure-check`, `/open-directory-triage`, `/infrastructure-drift-monitoring`
+- **Attribution** — `/rarity-weighted-attribution` (scored candidates with hard caps), `/attribution-language-guardrails` (sentence-level lint), `/defensive-playbook-generation` (roles to actions), `/threat-actor-profiling`
 - **Detection engineering** — `/sigma-writing`, `/yara-writing`, `/kql-writing`
 - **Knowledge cells** — `/china-cyber-espionage`, `/russia-cyber-espionage`, `/iran-cyber-espionage`, `/dprk-cyber-espionage`, `/ransomware-ecosystem`, `/infostealers`, `/initial-access-brokers`, `/phishing-social-engineering`, `/supply-chain-threats`, `/carding-financial-fraud`, `/hacktivism`
 - **OSINT + collection** — `/osint-methodology`, `/darkweb-collection`, `/vulnerability-intelligence`

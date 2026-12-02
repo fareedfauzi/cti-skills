@@ -43,6 +43,19 @@ Activate on any of these user intents:
 | "Did this IOC hit our environment" / "hunt for X in our Sentinel" / "search our logs for T1059" | `/lookup-sentinel` (exposure sweep / TTP hunt against the org's own workspace) |
 | "What's the current X landscape" | relevant knowledge cell (e.g., `/ransomware-ecosystem`) + `/horizon-scanning` |
 | "Is this cell stale" / "how current is our baseline" / "build a knowledge cell for X" / "retire this cell" / "this actor got renamed" | `/threat-knowledge` (governs the cells; a question *about* an actor still loads the cell) |
+| "Who is behind this" / "does this look like APT29" / "is Cobalt Strike enough to attribute" / "how strong is this attribution" | `/rarity-weighted-attribution` (scored candidates plus the rail that applied) → `/attribution-language-guardrails` for the sentence |
+| "Which of these is the C2" / "what is this node doing" / "is this shared hosting" | `/node-role-hypothesis` |
+| "What should the SOC do" / "can we block this" / "write the playbook" / "containment plan" | `/defensive-playbook-generation` (roles first if the input is a bare list) |
+| "Check the attribution wording" / "is this overclaiming" / "rewrite this attribution" | `/attribution-language-guardrails` (mechanical lint plus rewrite ladder) |
+| "Find Cobalt Strike servers" / "hunt Sliver" / "write me a Shodan query" / "passive C2 hunting" | `/c2-hunting-queries` → `/infrastructure-hunt-scoring` → validation |
+| "Is this panel exposed" / "find exposed GoPhish" / "is this AI agent console hostile" | `/c2-tool-exposure-check` (verification ladder; authorised deployment is the default hypothesis) |
+| "Rank these candidates" / "which should we look at first" | `/infrastructure-hunt-scoring` |
+| "Pivot on the favicon" / "same JARM" / "other hosts with this certificate" | `/fingerprint-pivoting` |
+| "Thousands of results" / "why do all my pivots lead here" / "clean this indicator list" | `/pivot-noise-suppression` (screen first, then re-run the hunt) |
+| "Are these the same operator" / "cluster these" / "is this one campaign" | `/infrastructure-clustering` |
+| "Map this infrastructure" / "how deep should I pivot" / "this is getting too big" | `/infra-pivot-graph` |
+| "Is this open dir interesting" / "found an exposed listing" / "are these payloads" | `/open-directory-triage` (passive only; nothing is downloaded) |
+| "Keep watching this" / "alert me if this changes" / "recurring hunt" | `/infrastructure-drift-monitoring` (needs a reproducible query first) |
 | "Run ACH" / "hypothesis analysis" | `/ach` |
 | Direct invocation `/skill-name` | bypass this orchestrator, invoke directly |
 

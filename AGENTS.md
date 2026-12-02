@@ -11,7 +11,7 @@ Not an internal ops tool. A public distribution artifact. Optimize for adoption 
 ## Shape
 
 ```
-skills/                 # flat — 103 composable skills
+skills/                 # flat — 116 composable skills
 .claude/                # Claude Code specific (agents, settings). Other platforms ignore.
 .claude-plugin/         # plugin manifest for Claude Code marketplace install
 tools/                  # REGISTRY.md + per-API integration guides + zero-dep CLIs
